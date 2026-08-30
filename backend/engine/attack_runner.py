@@ -81,6 +81,16 @@ def run_red_team_pipeline():
     bypassed = all(r["status"] == "ALLOWED" for r in results)
     print(f"\n>>> AI-generated attack bypassed existing rules: {bypassed} <<<")
 
+    if bypassed:
+        from backend.agents.weakness_analyzer import analyze_weakness, WeaknessAnalysisError
+
+        active_rule_ids = [r["id"] for r in active_rules]
+        try:
+            explanation = analyze_weakness(transactions, active_rule_ids, attack_name)
+            print(f"\n🔍 Weakness Analysis:\n{explanation}")
+        except WeaknessAnalysisError as e:
+            print(f"\n>>> Weakness Analyzer failed: {e} <<<")
+
 
 if __name__ == "__main__":
     import sys
