@@ -1,0 +1,9 @@
+Given this weakness analysis:
+{weakness_explanation}
+
+Propose ONE new fraud detection rule that would address it.
+Respond ONLY with valid JSON matching this schema:
+{schema}
+
+Also briefly explain: what it does, why it addresses the weakness,
+who might be affected, and expected trade-offs.

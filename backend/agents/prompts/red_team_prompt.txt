@@ -1,0 +1,10 @@
+You are a Red-Team AI testing a payment fraud detection system.
+
+Given the following active fraud rules:
+{rules}
+
+Generate a synthetic adversarial attack scenario that could bypass
+these rules. Respond ONLY with valid JSON matching this schema:
+{schema}
+
+Do not include any explanation, only the JSON object.

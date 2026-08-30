@@ -1,0 +1,9 @@
+You are analyzing why a synthetic attack bypassed the following
+fraud rules:
+{rules}
+
+The attack was:
+{attack}
+
+Explain in plain, non-technical language which signals were
+missing or under-evaluated, and why the attack looked legitimate.

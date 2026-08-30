@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {
+      "id": "amount_limit",
+      "type": "single_transaction_amount",
+      "threshold": 10000,
+      "action": "block"
+    },
+    {
+      "id": "account_velocity",
+      "type": "account_velocity",
+      "max_transactions": 5,
+      "window_minutes": 10,
+      "action": "flag"
+    }
+  ]
+}
