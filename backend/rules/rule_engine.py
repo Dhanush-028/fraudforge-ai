@@ -57,6 +57,9 @@ def evaluate(transactions: list[Transaction], rules: list[dict]) -> list[dict]:
         elif rule_type == "cross_account_velocity":
             _apply_cross_account_velocity(transactions, rule, results)
 
+        elif rule_type == "device_rotation_detection":
+           _apply_device_rotation_detection(transactions, rule, results)
+
     return list(results.values())
 
 
@@ -105,6 +108,33 @@ def _apply_cross_account_velocity(transactions, rule, results):
             combined_amount = sum(x.amount for x in window_txns)
 
             if len(accounts_involved) > 1 and combined_amount > amount_threshold:
+                for x in window_txns:
+                    _flag(results, x.transaction_id, rule, "BLOCKED")
+
+
+def _apply_device_rotation_detection(transactions, rule, results):
+    """
+    Proposed defense rule (inactive by default):
+    flags a single account that uses an unusually high number of
+    DISTINCT devices or IPs within a time window -- catches the
+    device-rotation attack strategy, which cross_account_velocity
+    does not (that rule only looks across MULTIPLE accounts).
+    """
+    window = timedelta(minutes=rule["window_minutes"])
+    max_distinct_devices = rule["max_distinct_devices"]
+
+    by_account = defaultdict(list)
+    for t in transactions:
+        by_account[t.account_id].append(t)
+
+    for account_id, txns in by_account.items():
+        txns.sort(key=lambda t: t.timestamp)
+        for t in txns:
+            window_txns = [x for x in txns if t.timestamp - window <= x.timestamp <= t.timestamp]
+            distinct_devices = {x.device_id for x in window_txns}
+            distinct_ips = {x.ip_address for x in window_txns}
+
+            if len(distinct_devices) > max_distinct_devices or len(distinct_ips) > max_distinct_devices:
                 for x in window_txns:
                     _flag(results, x.transaction_id, rule, "BLOCKED")
 

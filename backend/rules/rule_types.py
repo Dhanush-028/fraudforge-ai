@@ -19,6 +19,7 @@ ALLOWED_RULE_TYPES = {
     "single_transaction_amount",
     "account_velocity",
     "cross_account_velocity",
+    "device_rotation_detection",
 }
 
 

@@ -23,6 +23,15 @@
       "action": "block",
       "active": false,
       "note": "Proposed defense rule -- inactive until approved via the Defense Agent workflow. Detects coordinated activity across accounts sharing device/IP within a time window."
+    },
+    {
+      "id": "device_rotation_detection",
+      "type": "device_rotation_detection",
+      "window_minutes": 10,
+      "max_distinct_devices": 2,
+      "action": "block",
+      "active": false,
+      "note": "Proposed defense rule -- inactive until approved via the Defense Agent workflow. Detects a single account rotating through many devices/IPs."
     }
   ]
 }
