@@ -116,12 +116,25 @@ def _apply_device_rotation_detection(transactions, rule, results):
     """
     Proposed defense rule (inactive by default):
     flags a single account that uses an unusually high number of
-    DISTINCT devices or IPs within a time window -- catches the
-    device-rotation attack strategy, which cross_account_velocity
+    DISTINCT devices OR DISTINCT IPs within a time window -- catches
+    the device-rotation attack strategy, which cross_account_velocity
     does not (that rule only looks across MULTIPLE accounts).
+
+    Device count and IP count are checked against SEPARATE thresholds
+    (max_distinct_devices, max_distinct_ips). They are deliberately
+    not the same number: device identity is a much stronger signal
+    than IP address alone. Real users legitimately churn through
+    several IPs in a short window (mobile tower handoff, wifi<->
+    cellular switching) without their device or account changing at
+    all -- see backend/testing/false_positive_test.py's
+    "mobile_network_flap" scenario, which is what motivated splitting
+    this into two thresholds instead of one shared one.
+    max_distinct_ips falls back to max_distinct_devices if not present
+    in the rule config, for backward compatibility with older configs.
     """
     window = timedelta(minutes=rule["window_minutes"])
     max_distinct_devices = rule["max_distinct_devices"]
+    max_distinct_ips = rule.get("max_distinct_ips", max_distinct_devices)
 
     by_account = defaultdict(list)
     for t in transactions:
@@ -134,10 +147,9 @@ def _apply_device_rotation_detection(transactions, rule, results):
             distinct_devices = {x.device_id for x in window_txns}
             distinct_ips = {x.ip_address for x in window_txns}
 
-            if len(distinct_devices) > max_distinct_devices or len(distinct_ips) > max_distinct_devices:
+            if len(distinct_devices) > max_distinct_devices or len(distinct_ips) > max_distinct_ips:
                 for x in window_txns:
                     _flag(results, x.transaction_id, rule, "BLOCKED")
-
 
 def _flag(results, transaction_id, rule, status):
     entry = results[transaction_id]

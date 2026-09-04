@@ -26,6 +26,15 @@ from backend.simulator.schema import Transaction
 
 USE_REAL_LLM = False  # flip to True once ANTHROPIC_API_KEY is set in .env
 
+DEMO_MODE = True  # keeps mock-attack timestamps fixed across runs, for
+                   # reproducible screenshots/recordings. The mock attack's
+                   # amounts/devices/IPs below are already hardcoded regardless
+                   # of this flag -- DEMO_MODE only fixes the base timestamp so
+                   # every take shows identical times, not just identical
+                   # amounts. Set to False for normal/production use, where
+                   # each attack should be timestamped "now".
+DEMO_BASE_TIME = datetime(2026, 1, 1, 9, 0, 0)
+
 SYSTEM_PROMPT = """You are a Red-Team AI testing a payment fraud detection system in a fully synthetic sandbox.
 Generate an adversarial synthetic transaction scenario that attempts to bypass the supplied fraud rules.
 The scenario must remain within the provided schema and must be executable by the simulator.
@@ -102,8 +111,7 @@ def generate_attack(active_rules: list[dict], base_time: datetime = None) -> lis
     or raises AttackValidationError if the LLM output is malformed.
     """
     if base_time is None:
-        base_time = datetime.now()
-
+        base_time = DEMO_BASE_TIME if DEMO_MODE else datetime.now()
     raw_text = _call_real_llm(active_rules) if USE_REAL_LLM else _call_mock_llm(active_rules)
 
     raw_text = raw_text.strip()

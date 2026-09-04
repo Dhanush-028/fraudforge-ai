@@ -29,9 +29,12 @@
       "type": "device_rotation_detection",
       "window_minutes": 10,
       "max_distinct_devices": 2,
+      "max_distinct_ips": 4,
       "action": "block",
-      "active": false,
-      "note": "Proposed defense rule -- inactive until approved via the Defense Agent workflow. Detects a single account rotating through many devices/IPs."
+      "active": true,
+      "note": "Proposed defense rule -- inactive until approved via the Defense Agent workflow. Detects a single account rotating through many devices/IPs. Device and IP thresholds are separate on purpose: device identity is a stronger signal, IP alone churns naturally on mobile networks (see false_positive_test.py::scenario_mobile_network_flap).",
+      "explanation": "Flags a single account that transacts from more than 2 distinct devices or IPs within a 10-minute window, since legitimate users rarely switch devices that quickly. Addresses the weakness where account-velocity and amount rules only look at ONE signal at a time and miss device/IP rotation.",
+      "affected_legitimate_users": "Users who genuinely switch between phone, laptop, and browser rapidly (e.g. starting a payment on mobile, finishing on desktop) could be flagged -- worth validating against real usage patterns before deploying."
     }
   ]
 }
