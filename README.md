@@ -45,28 +45,9 @@ AI-driven adversarial testing of fraud/security models is an established area of
 - LLM API (Anthropic/OpenAI) — used only for attack generation, weakness analysis, and defense recommendation reasoning
 - **All numerical risk scoring, rule evaluation, and metrics are deterministic Python — never LLM-decided.**
 
-## How to Run It Locally
-
-```bash
-git clone https://github.com/yourusername/fraudforge-ai.git
-cd fraudforge-ai
-pip install -r requirements.txt
-cp .env.example .env   # add your LLM API key
-streamlit run frontend/app.py
-```
-
-You should see the dashboard walk through: Attack → Bypass → Weakness → Defense → Approval → Replay → Scorecard.
-
-## Demo
-
-*(screenshot or GIF of the dashboard goes here)*
-
 ## Known Limitations
 
 - All data (attacks, legitimate users, transactions) is synthetic, generated for this sandbox — not validated against real-world fraud data.
 - The rule engine covers a small, illustrative set of fraud rules (amount limits, account/device/IP velocity), not a production-scale rule library.
 - This is a proof-of-concept for the red-team/defense-validation *workflow*, not a production-ready fraud system.
 
-## Team
-
-*(your names / hackathon name here)*
